@@ -47,7 +47,7 @@ const xCheck = async (p, ns, want, tag, pub) => {
   await p.evaluate(() => { window.__opened = []; window.open = (...a) => { window.__opened.push(a); return null } })
   const vis = await p.isVisible('#bX'); expect(vis, 'Xボタンが見えない')
   await p.click('#bX')
-  const r = await p.evaluate(ns => ({ o: window.__opened, api: window[ns].xPost(), label: document.querySelector('#bX').textContent.trim(), bg: getComputedStyle(document.querySelector('#bX')).backgroundColor, svg: !!document.querySelector('#bX svg path') }), ns)
+  const r = await p.evaluate(ns => ({ o: window.__opened, api: window[ns].xPost(), label: (document.querySelector('#bX').getAttribute('aria-label') || document.querySelector('#bX').textContent).trim(), bg: getComputedStyle(document.querySelector('#bX')).backgroundColor, svg: !!document.querySelector('#bX svg path') }), ns)
   expect(r.o.length === 1, 'open回数 ' + r.o.length)
   const [href, target, feat] = r.o[0], u = new URL(href), text = u.searchParams.get('text')
   expect(href.startsWith('https://x.com/intent/post?') && target === '_blank' && /noopener/.test(feat), href + ' ' + target + ' ' + feat)
@@ -59,7 +59,7 @@ const xCheck = async (p, ns, want, tag, pub) => {
 // 保存・Xボタンの文字が1行に収まっている（折り返しなし）
 const oneLine = p => p.evaluate(() => {
   const bad = []
-  for (const id of ['#bSave', '#bX']) { const b = document.querySelector(id); if (!b) { bad.push(id + ':none'); continue }
+  for (const id of ['#bX']) { const b = document.querySelector(id); if (!b) { bad.push(id + ':none'); continue }
     const sp = [...b.querySelectorAll('span')].pop() || b, rg = document.createRange(); rg.selectNodeContents(sp)
     const tops = new Set([...rg.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top)))
     const br = b.getBoundingClientRect(), sr = sp.getBoundingClientRect()
@@ -259,12 +259,9 @@ await t('成功 → 食べる場面 → 結果（成功のハンコ・段）', a
   await p.screenshot({ path: ROOT + '/shots/v-result-ok.png' })
   expect(ph === 'eat' && r.stamp === '成功' && /夜食の忍者/.test(r.title) && /個/.test(r.items) && /秒/.test(r.time), JSON.stringify({ ph, r })); return r
 })
-await t('結果画像: 1080x1350 の PNG を作ってダウンロードできる', async () => {
-  const dl = p.waitForEvent('download', { timeout: 8000 })
-  await p.click('#bSave')
-  const d = await dl; const path = ROOT + '/shots/card.png'; await d.saveAs(path)
-  const r = await p.evaluate(async () => { const b = await mp.makeCard(); const im = await createImageBitmap(b); return { w: im.width, h: im.height, size: b.size } })
-  expect(d.suggestedFilename() === 'midnight-pudding.png' && r.w === 1080 && r.h === 1350 && r.size > 100000, JSON.stringify(r)); return r
+await t('結果に画像保存ボタンは無く、家ボタンがある', async () => {
+  const r = await p.evaluate(() => { const b = document.getElementById('bTitle').getBoundingClientRect(); return { save: !!document.getElementById('bSave'), w: b.width, h: b.height, aria: document.getElementById('bTitle').getAttribute('aria-label') } })
+  expect(!r.save && r.w >= 40 && r.h >= 40 && r.aria === 'タイトルへ', JSON.stringify(r)); return r
 })
 await t('Xでポスト: 押すと結果入りの x.com/intent/post が新しいタブで開く', async () => {
   const w = await p.evaluate(() => [mp.titleText(mp.G.result), '取れたもの' + mp.G.result.items + '個'])
@@ -368,11 +365,6 @@ await t('WebKit: タップで開始 → スマホ向けの説明 → 押して�
   })
   await wp.screenshot({ path: ROOT + '/shots/webkit-play.png' })
   expect(/画面を押している間/.test(txt) && r.a > 1.2 && r.a === r.b, JSON.stringify({ txt, r })); return r
-})
-await t('WebKit: 結果画像を作れる', async () => {
-  const r = await wp.evaluate(async () => { mp.W.god = false; mp.dbg.caught('dog'); mp.showResult(); mp.revealNow(); const b = await mp.makeCard(); return b && b.size })
-  await wp.screenshot({ path: ROOT + '/shots/webkit-result.png' })
-  expect(r > 50000, r); return { size: r }
 })
 await t('WebKit: エラーなし', async () => { expect(wp.errs.length === 0, wp.errs.join('|')) })
 await wb.close()

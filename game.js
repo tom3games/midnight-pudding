@@ -675,6 +675,7 @@ function applyLang() {
   document.documentElement.lang = S.lang
   for (const el of $$('[data-t]')) { const k = el.dataset.t; el.innerHTML = k === 'how1' ? T(S.pc ? 'how1pc' : 'how1sp') : T(k) }
   $('#bLang').textContent = T('lang')
+  $('#bTitle').setAttribute('aria-label', T('homeA')); $('#bX').setAttribute('aria-label', T('xPost'))
   $('#holdT').textContent = T(S.pc ? 'holdPc' : 'holdSp')
   $('#tut1').innerHTML = T(S.pc ? 'tutPc' : 'tutSp'); $('#tutGo').textContent = T(S.pc ? 'tutGoPc' : 'tutGo')
   for (const u of $$('.icInput')) u.setAttribute('href', S.pc ? '#i-key' : '#i-hand')
@@ -735,36 +736,6 @@ function revealNow() {
   $('.cmts').style.visibility = ''; $('#rTitle').classList.add('on'); $('#rSub').classList.add('on'); $('#rStamp').classList.add('on')
   Snd.sfx('stamp'); Snd.sfx(G.result.ok ? 'fanfare' : 'boo')
 }
-// 結果を1枚の画像に（1080x1350）
-async function makeCard() {
-  const R = G.result, c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d')
-  try { await document.fonts.ready } catch (e) {}
-  const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#1d2550'); g.addColorStop(1, '#0b1024'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350)
-  // 3Dの場面
-  renderer.render(scene, camera)
-  const src = renderer.domElement, sw = src.width, sh = src.height, ta = 1000 / 640
-  let cw = sw, ch = sw / ta; if (ch > sh) { ch = sh; cw = sh * ta }
-  x.save(); roundRect(x, 40, 150, 1000, 640, 28); x.clip(); x.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 40, 150, 1000, 640); x.restore()
-  x.lineWidth = 8; x.strokeStyle = '#16122a'; roundRect(x, 40, 150, 1000, 640, 28); x.stroke()
-  const disp = "'Dela Gothic One','Hiragino Sans',sans-serif", maru = "'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif"
-  x.textAlign = 'center'; x.textBaseline = 'alphabetic'
-  x.font = `68px ${disp}`; x.lineWidth = 12; x.strokeStyle = '#16122a'; x.strokeText(T('full'), 540, 112); x.fillStyle = '#ffd23f'; x.fillText(T('full'), 540, 112)
-  // ハンコ
-  x.save(); x.translate(860, 250); x.rotate(-0.18); const col = R.ok ? '#e8243f' : '#3a55e0'
-  x.fillStyle = 'rgba(255,248,236,.92)'; roundRect(x, -150, -78, 300, 140, 22); x.fill(); x.strokeStyle = col; x.lineWidth = 12; roundRect(x, -150, -78, 300, 140, 22); x.stroke()
-  x.fillStyle = col; x.font = `${S.lang === 'ja' ? 88 : 54}px ${disp}`; x.fillText(R.ok ? T('resOk') : T('resNg'), 0, 22); x.restore()
-  // 称号
-  x.fillStyle = '#fff8ec'; fitText(x, titleText(R), 540, 880, 980, 70, disp)
-  x.fillStyle = '#ff8fb1'; fitText(x, subText(R), 540, 940, 980, 38, maru, 900)
-  // 数字
-  const st = [[T('rItems'), R.items + T('ko')], [T('rWakes'), R.wakes + T('kai')], [T('rTime'), R.ok ? R.time + T('sec') : '-']]
-  st.forEach(([k, v], i) => { const bx = 60 + i * 330; x.fillStyle = '#fff8ec'; roundRect(x, bx, 975, 300, 120, 20); x.fill(); x.fillStyle = '#5b5480'; x.font = `900 26px ${maru}`; x.fillText(k, bx + 150, 1015); x.fillStyle = '#16122a'; x.font = `54px ${disp}`; x.fillText(v, bx + 150, 1075) })
-  // 寝言
-  x.textAlign = 'left'
-  R.talk.slice(0, 2).forEach((tk, i) => { const t = talkOf(R, tk), y = 1135 + i * 70; x.fillStyle = t.col; x.beginPath(); x.arc(90, y + 22, 24, 0, 7); x.fill(); x.fillStyle = '#16122a'; x.font = `900 26px ${maru}`; x.textAlign = 'center'; x.fillText(t.name[0], 90, y + 32); x.textAlign = 'left'; x.fillStyle = '#dbe8ff'; fitText(x, `「${t.text}」`, 130, y + 34, 900, 32, maru, 900, 'left') })
-  x.textAlign = 'center'; x.fillStyle = 'rgba(219,232,255,.7)'; x.font = `900 24px ${maru}`; x.fillText('tom3games.github.io/midnight-pudding', 540, 1318)
-  return new Promise(r => c.toBlob(r, 'image/png'))
-}
 function fitText(x, s, cx, cy, maxW, size, fam, weight = '', align = 'center') { let sz = size; do { x.font = `${weight} ${sz}px ${fam}`; sz -= 2 } while (x.measureText(s).width > maxW && sz > 14); x.textAlign = align; x.fillText(s, cx, cy) }
 function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath() }
 const PUBLIC_URL = 'https://tom3games.github.io/midnight-pudding/'
@@ -774,13 +745,6 @@ function xPost() {
   return { text, url: PUBLIC_URL, href: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(PUBLIC_URL)}` }
 }
 function openX() { if (!G || !G.result) return; window.open(xPost().href, '_blank', 'noopener') }
-async function saveImage() {
-  const blob = await makeCard(); if (!blob) return null
-  const file = new File([blob], 'midnight-pudding.png', { type: 'image/png' })
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: T('full'), text: `${titleText(G.result)} #${S.lang === 'ja' ? '深夜のプリン作戦' : 'MidnightPudding'} https://tom3games.github.io/midnight-pudding/` }); return blob } } catch (e) { if (e && e.name === 'AbortError') return blob }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'midnight-pudding.png'; document.body.appendChild(a); a.click(); a.remove()
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(T('saved')); return blob
-}
 function toast(s) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = s; document.body.appendChild(d); setTimeout(() => d.remove(), 1600) }
 
 // ---------- 入力（押している間だけ進む）
@@ -829,7 +793,6 @@ function boot() {
   on('#bHowBack', () => { Snd.sfx('tap'); go('vTitle') })
   on('#bHowGo', () => { Snd.sfx('tap'); S.tut = true; startGame() })
   on('#bAgain', () => { Snd.sfx('tap'); startGame() })
-  on('#bSave', () => saveImage())
   on('#bX', () => { Snd.sfx('tap'); openX() })
   on('#bTitle', () => { Snd.sfx('tap'); toTitle() })
   on('#bHome', () => { Snd.sfx('tap'); toTitle() })
@@ -869,7 +832,7 @@ function botWants(want) {
   return true
 }
 window.mp = {
-  get G() { return G }, S, TUNE, D, W, LEN, HAZ, posAt, loudness, isLoud, startGame, toTitle, showResult, revealNow, calcResult, saveImage, xPost, openX, makeCard, sim, Snd, applyLang, go, titleText,
+  get G() { return G }, S, TUNE, D, W, LEN, HAZ, posAt, loudness, isLoud, startGame, toTitle, showResult, revealNow, calcResult, xPost, openX, sim, Snd, applyLang, go, titleText,
   setHold: v => press(v), skipTut: () => { $('#tut').hidden = true; W.tutWait = false; S.tut = true },
   fps: () => W.frames,
   dbg: {

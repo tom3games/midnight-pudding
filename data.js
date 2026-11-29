@@ -69,7 +69,7 @@ window.MP_DATA = {
       resOk: '成功', resNg: '発覚', ninja: '夜食の忍者', minarai: '夜食の見習い', kyu: '級', dan: '段', kaiden: '免許皆伝',
       xPost: 'Xでポスト', rItems: '取れたもの', rWakes: '起こした回数', rTime: 'タイム', rTurns: '寝返り', sec: '秒', ko: '個', kai: '回',
       talkOk: '家族の寝言', talkNg: '家族のひとこと',
-      again: 'もう一回', save: '画像を保存', toTitle: 'タイトル', saved: '画像を保存しました', skip: 'タップで飛ばす',
+      again: 'もう一回', homeA: 'タイトルへ', toTitle: 'タイトル', skip: 'タップで飛ばす',
       lang: 'EN', none: 'なし', rest: 'ほか',
     },
     en: {
@@ -93,7 +93,7 @@ window.MP_DATA = {
       resOk: 'SUCCESS', resNg: 'BUSTED', ninja: 'Midnight Snack Ninja', minarai: 'Snack Trainee', kyu: 'Kyu', dan: 'Dan', kaiden: 'Grandmaster',
       xPost: 'Post on X', rItems: 'Snacks', rWakes: 'Woke family', rTime: 'Time', rTurns: 'Rollovers', sec: 's', ko: '', kai: '',
       talkOk: 'Family sleep-talk', talkNg: 'Family says',
-      again: 'AGAIN', save: 'SAVE IMAGE', toTitle: 'TITLE', saved: 'Image saved', skip: 'Tap to skip',
+      again: 'AGAIN', homeA: 'Title', toTitle: 'TITLE', skip: 'Tap to skip',
       lang: 'JA', none: 'none', rest: 'more',
     },
   },
