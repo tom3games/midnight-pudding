@@ -51,7 +51,7 @@ window.MP_DATA = {
     ja: {
       full: '深夜のプリン作戦',
       title1: '深夜の', title2: 'プリン作戦', tag: '家族が起きる前に、冷蔵庫のプリンを取ってこい。',
-      start: 'はじめる', how: 'あそびかた', back: 'もどる', go: 'やってみる',
+      start: 'はじめる', how: 'あそびかた', howA: '遊び方', back: 'もどる', go: 'やってみる',
       howTitle: 'あそびかた',
       how1pc: 'スペースキーかマウスを<b>押している間だけ</b>進む。離すと止まる。', how1sp: '画面を<b>押している間だけ</b>進む。指を離すと止まる。',
       how2: '家族の<b>いびきが大きい間</b>だけ動け。静かな時に動くと「ん…？」とゲージがたまる。いびきは<b>急にピタッと止まる</b>ことがある。',
@@ -75,7 +75,7 @@ window.MP_DATA = {
     en: {
       full: 'MIDNIGHT PUDDING',
       title1: 'MIDNIGHT', title2: 'PUDDING', tag: 'Grab the pudding from the fridge before the family wakes up.',
-      start: 'START', how: 'HOW TO PLAY', back: 'BACK', go: 'PLAY',
+      start: 'START', how: 'HOW TO PLAY', howA: 'How to play', back: 'BACK', go: 'PLAY',
       howTitle: 'How to play',
       how1pc: 'Hold Space or the mouse to walk. <b>Let go to stop.</b>', how1sp: 'Hold the screen to walk. <b>Let go to stop.</b>',
       how2: 'Only move while the family is <b>snoring loud</b>. Moving in the quiet fills their "huh?" meter. Snores can <b>stop suddenly</b>.',

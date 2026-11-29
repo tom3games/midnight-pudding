@@ -679,7 +679,7 @@ function applyLang() {
   $('#holdT').textContent = T(S.pc ? 'holdPc' : 'holdSp')
   $('#tut1').innerHTML = T(S.pc ? 'tutPc' : 'tutSp'); $('#tutGo').textContent = T(S.pc ? 'tutGoPc' : 'tutGo')
   for (const u of $$('.icInput')) u.setAttribute('href', S.pc ? '#i-key' : '#i-hand')
-  $('#bHow').textContent = T('how')
+  $('#bHow').setAttribute('aria-label', T('howA'))
   if (G?.result) fillResult()
 }
 function toTitle() { G = null; resetWorld(); go('vTitle'); Snd.setTrack('title'); for (const id of Object.keys(famMesh)) famMesh[id].setFace('sleep') ; titleFam() }
