@@ -162,6 +162,8 @@ html[lang=en] .stamp{font-size:clamp(26px,5.2vh,46px)}
 .toast{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:12px;z-index:20;font-size:14px}
 #boot-err{position:fixed;inset:auto 8px 8px 8px;z-index:99;background:#fff;color:#b00;font:12px/1.4 monospace;white-space:pre-wrap;padding:10px;border-radius:8px}
 #loading{position:fixed;inset:0;display:grid;place-items:center;z-index:1;font-family:var(--disp);color:var(--moon);font-size:18px}
+/* X のアプリの中など背の低い画面: 題字を上のボタンの下から並べ、説明の帯を小さくして、スタート画面の広告の場所を空ける */
+@media (max-height:600px) and (orientation:portrait){#vTitle{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 48px);gap:8px}.tag{font-size:13px;padding:.35em .8em}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
@@ -270,7 +272,7 @@ html[lang=en] .stamp{font-size:clamp(26px,5.2vh,46px)}
 </script>
 <script src="data.js?v=6"></script>
 <script src="snd.js?v=6"></script>
-<script type="module" src="game.js?v=7"></script>
+<script type="module" src="game.js?v=8"></script>
 <script src="support.js?v=7" data-ja="プリン" data-en="pudding"></script>
 </body>
 </html>
