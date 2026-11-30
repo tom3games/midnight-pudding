@@ -675,7 +675,7 @@ function applyLang() {
   document.documentElement.lang = S.lang
   for (const el of $$('[data-t]')) { const k = el.dataset.t; el.innerHTML = k === 'how1' ? T(S.pc ? 'how1pc' : 'how1sp') : T(k) }
   $('#bLang').textContent = T('lang')
-  $('#bTitle').setAttribute('aria-label', T('homeA')); $('#bX').setAttribute('aria-label', T('xPost'))
+  $('#bX').setAttribute('aria-label', T('xPost'))
   $('#holdT').textContent = T(S.pc ? 'holdPc' : 'holdSp')
   $('#tut1').innerHTML = T(S.pc ? 'tutPc' : 'tutSp'); $('#tutGo').textContent = T(S.pc ? 'tutGoPc' : 'tutGo')
   for (const u of $$('.icInput')) u.setAttribute('href', S.pc ? '#i-key' : '#i-hand')
@@ -794,7 +794,6 @@ function boot() {
   on('#bHowGo', () => { Snd.sfx('tap'); S.tut = true; startGame() })
   on('#bAgain', () => { Snd.sfx('tap'); startGame() })
   on('#bX', () => { Snd.sfx('tap'); openX() })
-  on('#bTitle', () => { Snd.sfx('tap'); toTitle() })
   on('#bHome', () => { Snd.sfx('tap'); toTitle() })
   on('#bLang', () => { S.lang = S.lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('mp.lang', S.lang) } catch (e) {} applyLang() })
   on('.mute', () => { Snd.setMute(!Snd.muted); syncMute(); try { localStorage.setItem('mp.mute', Snd.muted ? '1' : '0') } catch (e) {} })
