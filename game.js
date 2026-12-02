@@ -10,6 +10,8 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>
 // ---------- 設定・状態
 const S = { lang: 'ja', pc: !matchMedia('(pointer:coarse)').matches, tut: false }
 const T = k => D.STR[S.lang][k] ?? k
+const L3 = (ja, en, ko) => ({ ja, en, ko })[S.lang]
+let LM
 const TUNE = { botRisk: 30, speed: 2.8, rate: 150, decay: 8, apnea: 0.45, grace: 0.25, light: 28, dadV: 1.5 }, MAXI = D.ITEMS.length
 
 // 道（押している間だけこの線の上を進む）
@@ -414,7 +416,7 @@ function grab() {
   if (!G.sim) Snd.sfx('grab', G.items)
   fridge.remove(m); m.scale.setScalar(1); let y = 0; for (const c of stack.children) y += c.userData.h
   m.position.set((G.items % 2 ? 0.04 : -0.04), y, 0); m.rotation.set(0, G.items * 0.7, (G.items % 2 ? 0.08 : -0.08)); stack.add(m)
-  if (!G.sim) { fx(FR.x - 0.4 + (G.items % 2 ? -1 : 1) * 0.9, 2.0 + (G.items % 3) * 0.35, FR.z + 1.0, (S.lang === 'ja' ? '' : '+') + (S.lang === 'ja' ? it.ja + '！' : it.en + '!'), G.items === 1 ? 'big' : ''); if (G.items >= MAXI) Snd.sfx('full') }
+  if (!G.sim) { fx(FR.x - 0.4 + (G.items % 2 ? -1 : 1) * 0.9, 2.0 + (G.items % 3) * 0.35, FR.z + 1.0, (S.lang === 'ja' ? '' : '+') + (S.lang === 'ja' ? it.ja + '！' : it[S.lang] + '!'), G.items === 1 ? 'big' : ''); if (G.items >= MAXI) Snd.sfx('full') }
 }
 function caught(by) {
   if (G.phase !== 'play') return
@@ -626,8 +628,8 @@ function drawHUD() {
     tg.el.style.display = show ? '' : 'none'; if (!show) continue
     const tw = (tg.el.offsetWidth || 80) / 2 + 4; tg.el.style.left = clamp(p.x, tw, innerWidth - tw) + 'px'; tg.el.style.top = clamp(p.y, 100, innerHeight - 20) + 'px'
     let txt, cls
-    const nm = S.lang === 'ja' ? f.ja : f.en
-    if (f.state === 'look') { txt = T('wake'); cls = 'wake' } else if (f.state === 'walk') { txt = T('hug').split('…')[0] + '…'; cls = 'quiet' } else if (f.hmmT > 0) { txt = T('hmm'); cls = 'hmm' } else if (f.apT > 0) { txt = nm + ' ' + T('apnea'); cls = 'quiet' } else if ((f.L ?? 0) > 0.5) { txt = nm + ' ' + (S.lang === 'ja' ? f.snoreJa : f.snoreEn); cls = 'loud' } else { txt = nm + ' …'; cls = 'quiet' }
+    const nm = f[S.lang]
+    if (f.state === 'look') { txt = T('wake'); cls = 'wake' } else if (f.state === 'walk') { txt = T('hug').split('…')[0] + '…'; cls = 'quiet' } else if (f.hmmT > 0) { txt = T('hmm'); cls = 'hmm' } else if (f.apT > 0) { txt = nm + ' ' + T('apnea'); cls = 'quiet' } else if ((f.L ?? 0) > 0.5) { txt = nm + ' ' + ({ ja: f.snoreJa, en: f.snoreEn, ko: f.snoreKo })[S.lang]; cls = 'loud' } else { txt = nm + ' …'; cls = 'quiet' }
     if (tg.last !== txt + cls) { tg.last = txt + cls; tg.bub.textContent = txt; tg.bub.className = 'bub ' + cls }
     tg.g.parentNode.style.display = f.state === 'walk' ? 'none' : ''
     tg.g.style.width = Math.min(100, f.g) + '%'; tg.g.style.background = f.g < 50 ? 'var(--go)' : f.g < 80 ? 'var(--pud)' : 'var(--ng)'
@@ -638,7 +640,7 @@ function drawHUD() {
   const sb = $('#stripBox')
   if (sb.dataset.k !== key || sb.dataset.l !== S.lang) {
     sb.dataset.k = key; sb.dataset.l = S.lang; sb.innerHTML = ''
-    for (const f of near) { const d = document.createElement('div'); d.className = 'strip'; d.innerHTML = `<div class="who" style="background:${f.col}">${S.lang === 'ja' ? f.ja : f.en[0]}</div><canvas></canvas>`; sb.appendChild(d); stripCv[f.id] = d.querySelector('canvas') }
+    for (const f of near) { const d = document.createElement('div'); d.className = 'strip'; d.innerHTML = `<div class="who" style="background:${f.col}">${S.lang === 'ja' ? f.ja : f[S.lang][0]}</div><canvas></canvas>`; sb.appendChild(d); stripCv[f.id] = d.querySelector('canvas') }
   }
   for (const f of near) {
     const c = stripCv[f.id]; if (!c) continue
@@ -674,7 +676,8 @@ function go(v) { for (const id of ['vTitle', 'vHow', 'vPlay', 'vResult']) $('#' 
 function applyLang() {
   document.documentElement.lang = S.lang
   for (const el of $$('[data-t]')) { const k = el.dataset.t; el.innerHTML = k === 'how1' ? T(S.pc ? 'how1pc' : 'how1sp') : T(k) }
-  $('#bLang').textContent = T('lang')
+  LM.refresh()
+  if (S.lang === 'ko') document.fonts.load('900 30px "Gothic A1"', '가').catch(() => {})
   $('#bX').setAttribute('aria-label', T('xPost'))
   $('#holdT').textContent = T(S.pc ? 'holdPc' : 'holdSp')
   $('#tut1').innerHTML = T(S.pc ? 'tutPc' : 'tutSp'); $('#tutGo').textContent = T(S.pc ? 'tutGoPc' : 'tutGo')
@@ -708,11 +711,12 @@ function calcResult() {
 }
 const KYU = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
 function titleText(R) {
+  if (S.lang === 'ko') return R.ok ? (R.kaiden ? `${T('ninja')} ${T('kaiden')}` : `${T('ninja')} ${R.rank}${T('dan')}`) : `${T('minarai')} ${R.rank}${T('kyu')}`
   if (S.lang === 'ja') return R.ok ? (R.kaiden ? `${T('ninja')} ${T('kaiden')}` : `${T('ninja')} ${D.NUM_JA[R.rank - 1]}${T('dan')}`) : `${T('minarai')} ${KYU[R.rank - 1]}${T('kyu')}`
   return R.ok ? (R.kaiden ? `${T('ninja')}: ${T('kaiden')}` : `${T('ninja')} ${R.rank}-${T('dan')}`) : `${T('minarai')} ${R.rank}-${T('kyu')}`
 }
 function subText(R) { return R.ok ? D.SUB_OK[S.lang][R.items - 1] : D.SUB_NG[R.by][S.lang] }
-function talkOf(R, x) { const F = D.FAMILY.find(f => f.id === x.id); return { name: S.lang === 'ja' ? F.ja : F.en, col: F.col, text: D.TALK[R.ok ? 'ok' : 'ng'][x.id][S.lang][x.i] } }
+function talkOf(R, x) { const F = D.FAMILY.find(f => f.id === x.id); return { name: F[S.lang], col: F.col, text: D.TALK[R.ok ? 'ok' : 'ng'][x.id][S.lang][x.i] } }
 function fillResult() {
   const R = G.result
   $('#rStamp').textContent = R.ok ? T('resOk') : T('resNg'); $('#rStamp').className = 'stamp ' + (R.ok ? 'ok' : 'ng') + (W.revealed ? ' on' : '')
@@ -740,8 +744,8 @@ function fitText(x, s, cx, cy, maxW, size, fam, weight = '', align = 'center') {
 function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath() }
 const PUBLIC_URL = 'https://tom3games.github.io/midnight-pudding/'
 function xPost() {
-  const R = G.result, ja = S.lang === 'ja'
-  const text = ja ? `${titleText(R)}「${subText(R)}」取れたもの${R.items}個 #深夜のプリン作戦` : `${titleText(R)} "${subText(R)}" Snacks: ${R.items} #MidnightPudding`
+  const R = G.result
+  const text = L3(`${titleText(R)}「${subText(R)}」取れたもの${R.items}個 #深夜のプリン作戦`, `${titleText(R)} "${subText(R)}" Snacks: ${R.items} #MidnightPudding`, `${titleText(R)} “${subText(R)}” 가져온 것 ${R.items}개 #MidnightPudding`)
   return { text, url: PUBLIC_URL, href: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(PUBLIC_URL)}` }
 }
 function openX() { if (!G || !G.result) return; window.open(xPost().href, '_blank', 'noopener') }
@@ -783,7 +787,9 @@ function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.asp
 
 // ---------- 起動
 function boot() {
-  try { const l = localStorage.getItem('mp.lang'); S.lang = l || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en') } catch (e) { S.lang = (navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en' }
+  { const LS = ['ja', 'en', 'ko'], q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2); let sv = null; try { sv = localStorage.getItem('mp.lang') } catch (e) {}
+    S.lang = LS.includes(q) ? q : LS.includes(sv) ? sv : (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en')((navigator.language || 'ja').toLowerCase()) }
+  LM = LangMenu($('#bLang'), { langs: ['ja', 'en', 'ko'], get: () => S.lang, set: l => { Snd.init(); S.lang = l; try { localStorage.setItem('mp.lang', S.lang) } catch (e) {} applyLang() } })
   try { S.tut = localStorage.getItem('mp.tut') === '1'; if (localStorage.getItem('mp.mute') === '1') Snd.muted = true } catch (e) {}
   const syncMute = () => { for (const b of $$('.mute')) { b.querySelector('.icOn').hidden = Snd.muted; b.querySelector('.icOff').hidden = !Snd.muted } }
   syncMute(); applyLang(); bindInput(); resize()
@@ -795,7 +801,6 @@ function boot() {
   on('#bAgain', () => { Snd.sfx('tap'); startGame() })
   on('#bX', () => { Snd.sfx('tap'); openX() })
   on('#bHome', () => { Snd.sfx('tap'); toTitle() })
-  on('#bLang', () => { S.lang = S.lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('mp.lang', S.lang) } catch (e) {} applyLang() })
   on('.mute', () => { Snd.setMute(!Snd.muted); syncMute(); try { localStorage.setItem('mp.mute', Snd.muted ? '1' : '0') } catch (e) {} })
   window.addEventListener('resize', resize)
   // タイトルで最初のタップに音を鳴らし始める
